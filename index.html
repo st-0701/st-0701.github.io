@@ -129,4 +129,171 @@ for(let i=0;i<90;i++)ps.push({x:Math.random()*2000,y:Math.random()*-800,s:4+Math
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){setMenu(false);closeModal();}});
 })();
 </script>
+<!-- st-effects v1 -->
+<style id="st-effects-css">
+  .st-fade { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .st-fade.st-in { opacity: 1; transform: none; }
+  .card, .work-card, .game-card, .site-card, .pick-card, .rec-card {
+    transition: transform .25s ease, box-shadow .25s ease; }
+  @media (hover: hover) {
+    .card:hover, .work-card:hover, .game-card:hover, .site-card:hover, .pick-card:hover, .rec-card:hover {
+      transform: translateY(-6px); box-shadow: 0 14px 30px rgba(0,0,0,.18); }
+  }
+  .st-caret::after { content: "▌"; animation: stBlink .8s steps(1) infinite; opacity: .7; }
+  @keyframes stBlink { 50% { opacity: 0; } }
+  #stDrawerBtn { position: fixed; top: 14px; right: 14px; z-index: 9998; width: 46px; height: 46px;
+    border-radius: 12px; border: 1px solid rgba(128,128,128,.4); background: rgba(20,24,32,.85);
+    color: #fff; font-size: 20px; cursor: pointer; backdrop-filter: blur(6px); }
+  #stDrawer { position: fixed; top: 0; right: 0; height: 100dvh; width: min(300px, 84vw); z-index: 9999;
+    background: #141a24; color: #e8ecf1; transform: translateX(105%); transition: transform .35s ease;
+    padding: 64px 22px 22px; box-shadow: -12px 0 32px rgba(0,0,0,.35); overflow-y: auto; }
+  #stDrawer.open { transform: none; }
+  #stDrawer a { display: block; color: #e8ecf1; text-decoration: none; padding: 11px 4px;
+    border-bottom: 1px solid #232d3d; font-size: 15px; }
+  #stDrawer .st-drawer-title { font-size: 12px; letter-spacing: .15em; color: #8b94a3; margin-bottom: 8px; }
+  #stScrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9997;
+    opacity: 0; pointer-events: none; transition: opacity .3s; }
+  #stScrim.open { opacity: 1; pointer-events: auto; }
+  #stConfetti { position: fixed; inset: 0; pointer-events: none; z-index: 10000; }
+</style>
+<script id="st-effects-js">
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* 見出しタイピング */
+  var h1 = null;
+  document.querySelectorAll("h1, .hero-title, .logo, .site-title, .title").forEach(function (el) {
+    if (!h1 && el.textContent.trim().length >= 2 && el.textContent.trim().length < 60) h1 = el;
+  });
+  if (h1 && !reduce) {
+    var full = h1.textContent.trim();
+    var origHTML = h1.innerHTML;
+    h1.textContent = ""; h1.classList.add("st-caret");
+    var i = 0;
+    var timer = setInterval(function () {
+      h1.textContent = full.slice(0, ++i);
+      if (i >= full.length) { clearInterval(timer); h1.innerHTML = origHTML;
+        setTimeout(function () { h1.classList.remove("st-caret"); }, 1600); }
+    }, 70);
+  }
+
+  /* スクロールでフェードイン */
+  var targets = document.querySelectorAll(
+    "section, .card, .work-card, .game-card, .site-card, .panel, .pick-card, .rec-card, h2");
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("st-in"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08 });
+    targets.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.92) { el.classList.add("st-fade"); io.observe(el); }
+    });
+  }
+
+  /* 数字カウントアップ */
+  function countUp(el) {
+    var m = el.textContent.trim().match(/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/);
+    if (!m) return;
+    var target = parseFloat(m[2].replace(/,/g, ""));
+    if (!isFinite(target) || target <= 0) return;
+    var dec = (m[2].split(".")[1] || "").length, start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / 1200);
+      var v = target * (1 - Math.pow(1 - p, 3));
+      el.textContent = m[1] + v.toLocaleString("ja-JP",
+        { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3];
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if (!reduce && "IntersectionObserver" in window) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { countUp(en.target); cio.unobserve(en.target); }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll(".num, .stat-num, .count, .big-num").forEach(function (el) {
+      cio.observe(el);
+    });
+  }
+
+  /* ボタンのマグネット効果（マウス環境のみ） */
+  if (!reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelectorAll("button, .btn, a.play, a.cta").forEach(function (el) {
+      el.style.transition = (el.style.transition ? el.style.transition + "," : "") + "transform .18s ease";
+      el.addEventListener("mousemove", function (e) {
+        var r = el.getBoundingClientRect();
+        var x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+        el.style.transform = "translate(" + x * 0.25 + "px," + y * 0.35 + "px)";
+      });
+      el.addEventListener("mouseleave", function () { el.style.transform = ""; });
+    });
+  }
+
+  /* ドロワーメニュー（既存メニューが無いサイトだけ） */
+  if (!document.querySelector(".drawer, #drawer, .hamburger, #menuBtn, .menu-btn")) {
+    var links = [
+      ["S.T.GAMES 公式ホームページ", "https://st-0701.github.io/ST-GAMES-OFFICIAL/"],
+      ["S.T.GAMES 攻略サイト", "https://st-0701.github.io/ST-GAMES-OFFICIAL/kouryaku/"],
+      ["ひまちゃ", "https://st-0701.github.io/Anonymous-chat/"],
+      ["みんなの貸金庫", "https://st-0701.github.io/ST-GAMES-OFFICIAL/kinko/"],
+      ["偽ペディア", "https://st-0701.github.io/gise-pedia/"],
+      ["もしも90度をピッタリ作れたら", "https://st-0701.github.io/angle90/"],
+      ["充電100%ちょうどで抜け", "https://st-0701.github.io/charge-100/"],
+      ["解約拒否拒否ゲーム", "https://st-0701.github.io/kaiyaku/"],
+      ["ネジ締め3D", "https://st-0701.github.io/BORUTO/"],
+      ["個人サイト", "https://st-0701.github.io/"]
+    ];
+    var btn = document.createElement("button");
+    btn.id = "stDrawerBtn"; btn.type = "button"; btn.textContent = "☰";
+    btn.setAttribute("aria-label", "メニュー");
+    var scrim = document.createElement("div"); scrim.id = "stScrim";
+    var drawer = document.createElement("nav"); drawer.id = "stDrawer";
+    drawer.innerHTML = '<div class="st-drawer-title">MENU</div>' + links.map(function (l) {
+      return '<a href="' + l[1] + '">' + l[0] + "</a>";
+    }).join("");
+    document.body.appendChild(btn); document.body.appendChild(scrim); document.body.appendChild(drawer);
+    function toggle(open) {
+      drawer.classList.toggle("open", open); scrim.classList.toggle("open", open);
+    }
+    btn.addEventListener("click", function () { toggle(!drawer.classList.contains("open")); });
+    scrim.addEventListener("click", function () { toggle(false); });
+  }
+
+  /* コンフェッティ */
+  function confetti() {
+    if (reduce) return;
+    var cv = document.createElement("canvas"); cv.id = "stConfetti";
+    document.body.appendChild(cv);
+    var ctx = cv.getContext("2d");
+    cv.width = window.innerWidth; cv.height = window.innerHeight;
+    var colors = ["#f0d48a", "#ff8fb3", "#7fd0ff", "#9dffb0", "#c9a7ff", "#ffffff"];
+    var parts = [];
+    for (var k = 0; k < 90; k++) {
+      parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.35,
+        w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
+        vy: 2 + Math.random() * 3.2, vx: -1.4 + Math.random() * 2.8,
+        rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+        c: colors[k % colors.length] });
+    }
+    var t0 = performance.now();
+    (function frame(ts) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      parts.forEach(function (p) {
+        p.x += p.vx + Math.sin((ts - t0) / 300 + p.rot) * 0.8;
+        p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (ts - t0 < 2600) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
+  }
+  if (document.readyState === "complete") setTimeout(confetti, 350);
+  else window.addEventListener("load", function () { setTimeout(confetti, 350); });
+  window.stConfetti = confetti;
+})();
+</script>
 </body></html>
