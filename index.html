@@ -141,9 +141,12 @@ for(let i=0;i<90;i++)ps.push({x:Math.random()*2000,y:Math.random()*-800,s:4+Math
   }
   .st-caret::after { content: "▌"; animation: stBlink .8s steps(1) infinite; opacity: .7; }
   @keyframes stBlink { 50% { opacity: 0; } }
-  #stDrawerBtn { position: fixed; top: 14px; right: 14px; z-index: 9998; width: 46px; height: 46px;
-    border-radius: 12px; border: 1px solid rgba(128,128,128,.4); background: rgba(20,24,32,.85);
-    color: #fff; font-size: 20px; cursor: pointer; backdrop-filter: blur(6px); }
+  #stDrawerBtn { position: fixed !important; top: 14px !important; right: 14px !important; z-index: 9998 !important;
+    width: 46px !important; height: 46px !important; min-width: 46px !important; max-width: 46px !important;
+    padding: 0 !important; margin: 0 !important; line-height: 1 !important; flex: none !important;
+    border-radius: 12px !important; border: 1px solid rgba(128,128,128,.4) !important;
+    background: rgba(20,24,32,.85) !important; color: #fff !important; font-size: 20px !important;
+    cursor: pointer !important; backdrop-filter: blur(6px); }
   #stDrawer { position: fixed; top: 0; right: 0; height: 100dvh; width: min(300px, 84vw); z-index: 9999;
     background: #141a24; color: #e8ecf1; transform: translateX(105%); transition: transform .35s ease;
     padding: 64px 22px 22px; box-shadow: -12px 0 32px rgba(0,0,0,.35); overflow-y: auto; }
