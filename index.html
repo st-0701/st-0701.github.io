@@ -30,7 +30,6 @@
 @keyframes pop{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.12) rotate(4deg)}}
 .sns a:nth-child(1){border-color:#ff2e9a;box-shadow:0 0 18px rgba(255,46,154,.6)}
 .sns a:nth-child(3){border-color:#7CFC00;box-shadow:0 0 18px rgba(124,252,0,.5)}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
 
 .breadcrumb{font-size:12.5px;color:#8a94a6;padding:12px 18px 0;max-width:1000px;margin:0 auto}
 .breadcrumb a{color:#ff2e9a;text-decoration:none}
@@ -76,14 +75,7 @@ body.menu-open{overflow:hidden}
 <a class="card store" href="https://ststore.official.ec"><b>S.T.STORE</b><br><span>オリジナルアパレル</span></a>
 <div style="margin-top:34px;text-align:left"><h2>よくある質問</h2><div class="acc-item"><button class="acc-btn" type="button">何を作ってますか？<span class="acc-icon">＋</span></button><div class="acc-panel"><div class="acc-panel-inner">登録不要・無料のブラウザゲームを作ってます。偽ペディア、90度ゲームなど。</div></div></div><div class="acc-item"><button class="acc-btn" type="button">どこで遊べますか？<span class="acc-icon">＋</span></button><div class="acc-panel"><div class="acc-panel-inner">このページのカードから全部開けます。スマホでそのまま遊べます。</div></div></div><div class="acc-item"><button class="acc-btn" type="button">服も売ってますか？<span class="acc-icon">＋</span></button><div class="acc-panel"><div class="acc-panel-inner">S.T.STOREでオリジナルアパレルを販売中です。</div></div></div></div>
 <p style="text-align:center"><button class="about-btn" type="button" onclick="openAboutModal()">Sについて詳しく</button></p>
-<p class="foot">S.T.GAMES</p></div><canvas id="confetti"></canvas><script>
-const c=document.getElementById('confetti'),x=c.getContext('2d');let W,H,ps=[];
-function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
-const cols=['#ff2e9a','#00e0ff','#7CFC00','#ffe600','#7c5cff'];
-for(let i=0;i<90;i++)ps.push({x:Math.random()*2000,y:Math.random()*-800,s:4+Math.random()*7,v:1+Math.random()*2.4,r:Math.random()*6.28,col:cols[i%5]});
-(function loop(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.y+=p.v;p.r+=.05;if(p.y>H+20){p.y=-20;p.x=Math.random()*W}x.save();x.translate(p.x%W,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});requestAnimationFrame(loop)})();
-</script>
-<button class="burger" id="burgerBtn" type="button" aria-label="メニュー"><span></span><span></span><span></span></button>
+<p class="foot">S.T.GAMES</p></div><button class="burger" id="burgerBtn" type="button" aria-label="メニュー"><span></span><span></span><span></span></button>
 <div class="drawer-overlay" id="drawerOverlay"></div>
 <aside class="drawer" id="drawer" aria-label="メニュー">
   <div class="drawer-head"><div class="drawer-title">S｜リンク集</div>
@@ -155,7 +147,6 @@ for(let i=0;i<90;i++)ps.push({x:Math.random()*2000,y:Math.random()*-800,s:4+Math
   #stScrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9997;
     opacity: 0; pointer-events: none; transition: opacity .3s; }
   #stScrim.open { opacity: 1; pointer-events: auto; }
-  #stConfetti { position: fixed; inset: 0; pointer-events: none; z-index: 10000; }
 </style>
 <script id="st-effects-js">
 (function () {
@@ -263,37 +254,6 @@ for(let i=0;i<90;i++)ps.push({x:Math.random()*2000,y:Math.random()*-800,s:4+Math
     scrim.addEventListener("click", function () { toggle(false); });
   }
 
-  /* コンフェッティ */
-  function confetti() {
-    if (reduce) return;
-    var cv = document.createElement("canvas"); cv.id = "stConfetti";
-    document.body.appendChild(cv);
-    var ctx = cv.getContext("2d");
-    cv.width = window.innerWidth; cv.height = window.innerHeight;
-    var colors = ["#f0d48a", "#ff8fb3", "#7fd0ff", "#9dffb0", "#c9a7ff", "#ffffff"];
-    var parts = [];
-    for (var k = 0; k < 90; k++) {
-      parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.35,
-        w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
-        vy: 2 + Math.random() * 3.2, vx: -1.4 + Math.random() * 2.8,
-        rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
-        c: colors[k % colors.length] });
-    }
-    var t0 = performance.now();
-    (function frame(ts) {
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      parts.forEach(function (p) {
-        p.x += p.vx + Math.sin((ts - t0) / 300 + p.rot) * 0.8;
-        p.y += p.vy; p.rot += p.vr;
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
-      });
-      if (ts - t0 < 2600) requestAnimationFrame(frame); else cv.remove();
-    })(t0);
-  }
-  if (document.readyState === "complete") setTimeout(confetti, 350);
-  else window.addEventListener("load", function () { setTimeout(confetti, 350); });
-  window.stConfetti = confetti;
 })();
 </script>
 </body></html>
